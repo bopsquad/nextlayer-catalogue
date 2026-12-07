@@ -21,6 +21,7 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(30px,5vw
 .search{display:flex;gap:10px;align-items:center}
 .search input{flex:1;font:inherit;padding:11px 14px;border:1px solid #1d1b1838;border-radius:999px;background:#fff;color:var(--ink)}
 .search input:focus{outline:2px solid var(--sage-deep);outline-offset:1px}
+.sort{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid #1d1b1838;background:#fff;color:var(--ink)}
 .count{font-size:13px;color:var(--muted);white-space:nowrap}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
 .chip{flex:none;font:inherit;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #1d1b1838;background:#fff;color:var(--ink);cursor:pointer}
@@ -50,12 +51,13 @@ footer{border-top:1px solid var(--rule);padding:22px 0 30px;color:var(--muted);f
 <p class="lede">Every design we can print to order, all in one place. Search or pick a category, then tap “Request this print” and we’ll confirm colours, size and a quote. Made to order in Ireland.</p>
 </div></header>
 <div class="bar"><div class="wrap">
-<div class="search"><input id="q" type="search" placeholder="Search the catalogue, e.g. dragon, Christmas, keyring" aria-label="Search the catalogue" autocomplete="off"><span class="count" id="count"></span></div>
+<div class="search"><input id="q" type="search" placeholder="Search the catalogue, e.g. dragon, Christmas, keyring" aria-label="Search the catalogue" autocomplete="off"><select id="sort" aria-label="Sort" class="sort"><option value="f">Featured</option><option value="az">A–Z</option></select><span class="count" id="count"></span></div>
 <div class="chips" id="chips" role="toolbar" aria-label="Categories"></div>
 </div></div>
 <main class="wrap"><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing matches that yet. Try another word, or <a href="https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing" target="_top">ask us for a custom print</a>.</div><div id="more"></div></main>
 <footer><div class="wrap">Photos show the design as a finished print; your print may vary slightly. Prices are quoted on request. <a href="https://nextlayer3dprinting.net/" target="_top" style="color:inherit">nextlayer3dprinting.net</a></div></footer>
 <script>
+let SORT='f',byRank=[];
 const BASE='https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing&product=';
 const PAGE=48;let all=[],list=[],shown=0,cat='All';
 const $=s=>document.querySelector(s),grid=$('#grid');
@@ -64,13 +66,13 @@ function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 function card(it){return `<article class="card"><div class="ph"><img loading="lazy" decoding="async" src="img/${it.id}.webp" alt="${esc(it.t)}" width="600" height="600"></div><div class="body"><div class="cat">${esc(it.c)}</div><h3 class="t">${esc(it.t)}</h3>${it.cr?`<div class="credit">Design credit: ${esc(it.cr)} (CC licence)</div>`:''}<a class="btn" target="_top" href="${BASE+encodeURIComponent(it.t)}">Request this print</a></div></article>`}
 function more(){const next=list.slice(shown,shown+PAGE);grid.insertAdjacentHTML('beforeend',next.map(card).join(''));shown+=next.length}
 function apply(){const q=norm($('#q').value.trim());const terms=q.split(/\s+/).filter(Boolean);
- list=all.filter(it=>(cat==='All'||it.c===cat)&&terms.every(w=>it._h.includes(w)));
+ list=(SORT==='az'?all:byRank).filter(it=>(cat==='All'||it.c===cat)&&terms.every(w=>it._h.includes(w)));
  grid.innerHTML='';shown=0;more();$('#empty').hidden=list.length>0;$('#count').textContent=list.length.toLocaleString('en-IE')+' designs'}
 function chips(){const n={};all.forEach(i=>n[i.c]=(n[i.c]||0)+1);const cats=['All',...Object.keys(n).sort((a,b)=>n[b]-n[a])];
  $('#chips').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}<small>${(c==='All'?all.length:n[c]).toLocaleString('en-IE')}</small></button>`).join('');
  $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()})}
-fetch('catalogue.json').then(r=>r.json()).then(d=>{all=d.map(i=>(i._h=norm(i.t+' '+i.c+' '+(i.s||'')),i));
- const p=new URLSearchParams(location.search);if(p.get('q'))$('#q').value=p.get('q');if(p.get('cat'))cat=p.get('cat');chips();apply()});
+fetch('catalogue.json').then(r=>r.json()).then(d=>{all=d.map(i=>(i._h=norm(i.t+' '+i.c+' '+(i.s||'')),i));byRank=all.slice().sort((a,b)=>(a.r??1e9)-(b.r??1e9));
+ const p=new URLSearchParams(location.search);if(p.get('q'))$('#q').value=p.get('q');if(p.get('cat'))cat=p.get('cat');if(p.get('sort')==='az')SORT='az';$('#sort').value=SORT;$('#sort').onchange=e=>{SORT=e.target.value;apply()};chips();apply()});
 let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,150)});
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&shown<list.length)more()},{rootMargin:'800px'}).observe($('#more'));
 </script>
