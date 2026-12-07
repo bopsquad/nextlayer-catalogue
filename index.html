@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-IE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Full catalogue | NextLayer 3D Printing</title>
+<meta name="description" content="Browse every design NextLayer can print to order in Ireland. You dream it. We print it.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1b18;--cream:#fffbf4;--oat:#f2ece1;--muted:#5c564d;--sage:#c3d4b6;--sage-light:#d8e4cd;--sage-deep:#3e5a38;--rule:#1d1b181f;--r:.6rem}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--cream);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-size:15px;line-height:1.5}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 18px;border-bottom:1px solid var(--rule);background:var(--oat)}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sage-deep);font-weight:600}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(30px,5vw,48px);line-height:1.08;margin:6px 0 8px}
+.tag{font-family:"Fraunces",Georgia,serif;font-style:italic;font-size:19px;color:var(--sage-deep);margin:0 0 6px}
+.lede{color:var(--muted);max-width:720px;margin:0}
+.bar{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px solid var(--rule);padding:12px 0}
+.search{display:flex;gap:10px;align-items:center}
+.search input{flex:1;font:inherit;padding:11px 14px;border:1px solid #1d1b1838;border-radius:999px;background:#fff;color:var(--ink)}
+.search input:focus{outline:2px solid var(--sage-deep);outline-offset:1px}
+.count{font-size:13px;color:var(--muted);white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
+.chip{flex:none;font:inherit;font-size:13px;font-weight:500;padding:6px 12px;border-radius:999px;border:1px solid #1d1b1838;background:#fff;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--cream);border-color:var(--ink)}
+.chip small{opacity:.65;margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;padding:22px 0 40px}
+.card{background:#fff;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:1/1;background:var(--oat);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:12px 13px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cat{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-deep);font-weight:600}
+.t{font-weight:600;font-size:14.5px;line-height:1.3;margin:0;flex:1}
+.credit{font-size:11px;color:var(--muted)}
+.btn{display:block;text-align:center;text-decoration:none;font-weight:600;font-size:13.5px;padding:9px 12px;border-radius:999px;background:var(--sage-deep);color:#fff}
+.btn:hover{background:var(--ink)}
+.empty{padding:60px 0;text-align:center;color:var(--muted)}
+footer{border-top:1px solid var(--rule);padding:22px 0 30px;color:var(--muted);font-size:13px;background:var(--oat)}
+#more{height:1px}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.body{padding:9px}.t{font-size:13px}.btn{font-size:12.5px;padding:8px}header{padding:24px 0 14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">NextLayer / Full catalogue</div>
+<h1>Full catalogue</h1>
+<p class="tag">You dream it. We print it.</p>
+<p class="lede">Every design we can print to order, all in one place. Search or pick a category, then tap “Request this print” and we’ll confirm colours, size and a quote. Made to order in Ireland.</p>
+</div></header>
+<div class="bar"><div class="wrap">
+<div class="search"><input id="q" type="search" placeholder="Search the catalogue, e.g. dragon, Christmas, keyring" aria-label="Search the catalogue" autocomplete="off"><span class="count" id="count"></span></div>
+<div class="chips" id="chips" role="toolbar" aria-label="Categories"></div>
+</div></div>
+<main class="wrap"><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing matches that yet. Try another word, or <a href="https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing" target="_top">ask us for a custom print</a>.</div><div id="more"></div></main>
+<footer><div class="wrap">Photos show the design as a finished print; your print may vary slightly. Prices are quoted on request. <a href="https://nextlayer3dprinting.net/" target="_top" style="color:inherit">nextlayer3dprinting.net</a></div></footer>
+<script>
+const BASE='https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing&product=';
+const PAGE=48;let all=[],list=[],shown=0,cat='All';
+const $=s=>document.querySelector(s),grid=$('#grid');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function card(it){return `<article class="card"><div class="ph"><img loading="lazy" decoding="async" src="img/${it.id}.webp" alt="${esc(it.t)}" width="600" height="600"></div><div class="body"><div class="cat">${esc(it.c)}</div><h3 class="t">${esc(it.t)}</h3>${it.cr?`<div class="credit">Design credit: ${esc(it.cr)} (CC licence)</div>`:''}<a class="btn" target="_top" href="${BASE+encodeURIComponent(it.t)}">Request this print</a></div></article>`}
+function more(){const next=list.slice(shown,shown+PAGE);grid.insertAdjacentHTML('beforeend',next.map(card).join(''));shown+=next.length}
+function apply(){const q=norm($('#q').value.trim());const terms=q.split(/\s+/).filter(Boolean);
+ list=all.filter(it=>(cat==='All'||it.c===cat)&&terms.every(w=>it._h.includes(w)));
+ grid.innerHTML='';shown=0;more();$('#empty').hidden=list.length>0;$('#count').textContent=list.length.toLocaleString('en-IE')+' designs'}
+function chips(){const n={};all.forEach(i=>n[i.c]=(n[i.c]||0)+1);const cats=['All',...Object.keys(n).sort((a,b)=>n[b]-n[a])];
+ $('#chips').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}<small>${(c==='All'?all.length:n[c]).toLocaleString('en-IE')}</small></button>`).join('');
+ $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()})}
+fetch('catalogue.json').then(r=>r.json()).then(d=>{all=d.map(i=>(i._h=norm(i.t+' '+i.c+' '+(i.s||'')),i));
+ const p=new URLSearchParams(location.search);if(p.get('q'))$('#q').value=p.get('q');if(p.get('cat'))cat=p.get('cat');chips();apply()});
+let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,150)});
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&shown<list.length)more()},{rootMargin:'800px'}).observe($('#more'));
+</script>
+</body></html>
