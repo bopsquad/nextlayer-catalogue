@@ -35,6 +35,30 @@ h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:clamp(30px,5vw
 .cat{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--sage-deep);font-weight:600}
 .t{font-weight:600;font-size:14.5px;line-height:1.3;margin:0;flex:1}
 .credit{font-size:11px;color:var(--muted)}
+.nav{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px;font-weight:600}
+.nav a{color:var(--sage-deep);text-decoration:none;border-bottom:1px solid var(--sage)}
+.wanote{margin:18px 0 0;padding:14px 16px;background:var(--oat);border:1px solid var(--rule);border-radius:var(--r);font-size:14px;color:var(--ink)}
+.wanote strong{font-family:"Fraunces",Georgia,serif;font-size:17px}
+.wanote ul{margin:6px 0 0;padding-left:18px}
+.ph.wa{aspect-ratio:4/3;cursor:zoom-in}
+.ph.wa img{object-fit:contain}
+.views{display:flex;gap:6px}
+.vw{flex:1;padding:0;border:2px solid transparent;border-radius:6px;overflow:hidden;background:var(--oat);cursor:pointer;aspect-ratio:4/3}
+.vw img{width:100%;height:100%;object-fit:cover;display:block}
+.vw[aria-pressed=true]{border-color:var(--sage-deep)}
+.vls{display:flex;gap:6px;font-size:10.5px;color:var(--muted);text-align:center;margin-top:-3px}.vls span{flex:1}
+.desc{font-size:12.5px;color:var(--muted);margin:0}
+.opts{list-style:none;margin:0;padding:6px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:12.5px;display:flex;flex-direction:column;gap:3px}
+.opts li{display:block}.opts b{display:block;font-weight:600;color:var(--sage-deep)}
+.opts b{white-space:nowrap}
+#lb{position:fixed;inset:0;background:#1d1b18e6;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:12px}
+#lb[hidden]{display:none}
+#lb img{max-width:100%;max-height:78vh;border-radius:var(--r)}
+#lb .lbt{display:flex;gap:8px}
+#lb .lbt button{font:inherit;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid #fff6;background:transparent;color:#fff;cursor:pointer}
+#lb .lbt button[aria-pressed=true]{background:var(--cream);color:var(--ink)}
+#lb .lbx{position:absolute;top:12px;right:14px;font:inherit;font-size:26px;line-height:1;background:transparent;border:0;color:#fff;cursor:pointer}
+#lb .lbc{color:#fff;font-size:14px;text-align:center}
 .btn{display:block;text-align:center;text-decoration:none;font-weight:600;font-size:13.5px;padding:9px 12px;border-radius:999px;background:var(--sage-deep);color:#fff}
 .btn:hover{background:var(--ink)}
 .empty{padding:60px 0;text-align:center;color:var(--muted)}
@@ -49,13 +73,18 @@ footer{border-top:1px solid var(--rule);padding:22px 0 30px;color:var(--muted);f
 <h1>Full catalogue</h1>
 <p class="tag">You dream it. We print it.</p>
 <p class="lede">Every design we can print to order, all in one place. Search or pick a category, then tap “Request this print” and we’ll confirm colours, size and a quote. Made to order in Ireland.</p>
+<nav class="nav" aria-label="Catalogue sections"><a href="?cat=Wall%20Art">Wall Art: LED-backlit pieces</a></nav>
 </div></header>
 <div class="bar"><div class="wrap">
 <div class="search"><input id="q" type="search" placeholder="Search the catalogue, e.g. dragon, Christmas, keyring" aria-label="Search the catalogue" autocomplete="off"><select id="sort" aria-label="Sort" class="sort"><option value="f">Featured</option><option value="az">A–Z</option></select><span class="count" id="count"></span></div>
 <div class="chips" id="chips" role="toolbar" aria-label="Categories"></div>
 </div></div>
-<main class="wrap"><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing matches that yet. Try another word, or <a href="https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing" target="_top">ask us for a custom print</a>.</div><div id="more"></div></main>
+<main class="wrap"><section class="wanote" id="wanote" hidden><strong>Wall Art</strong>
+<ul><li><b>Backlit backing plate:</b> the bigger plate behind the piece, with an LED glow around the edge. Quoted on request.</li>
+<li><b>Slim 18 mm LED frame:</b> a slim LED-lit frame with a name plate under the piece, <b>€69</b>.</li></ul>
+Tap any photo to see all three views: on the wall, with the backlit plate, and in the slim frame.</section><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing matches that yet. Try another word, or <a href="https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing" target="_top">ask us for a custom print</a>.</div><div id="more"></div></main>
 <footer><div class="wrap">Photos show the design as a finished print; your print may vary slightly. Prices are quoted on request. <a href="https://nextlayer3dprinting.net/" target="_top" style="color:inherit">nextlayer3dprinting.net</a></div></footer>
+<div id="lb" hidden role="dialog" aria-modal="true" aria-label="Wall art views"><button class="lbx" aria-label="Close">×</button><img alt=""><div class="lbt"></div><div class="lbc"></div></div>
 <script>
 let SORT='f',byRank=[];
 const BASE='https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing&product=';
@@ -63,16 +92,31 @@ const PAGE=48;let all=[],list=[],shown=0,cat='All';
 const $=s=>document.querySelector(s),grid=$('#grid');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function card(it){return `<article class="card"><div class="ph"><img loading="lazy" decoding="async" src="img/${it.id}.webp" alt="${esc(it.t)}" width="600" height="600"></div><div class="body"><div class="cat">${esc(it.c)}</div><h3 class="t">${esc(it.t)}</h3>${it.cr?`<div class="credit">Design credit: ${esc(it.cr)} (CC licence)</div>`:''}<a class="btn" target="_top" href="${BASE+encodeURIComponent(it.t)}">Request this print</a></div></article>`}
+const VIEWS=[['','On the wall'],['_plate','Backlit plate'],['_frame','Slim frame']];
+function card(it){const btn=`<a class="btn" target="_top" href="${BASE+encodeURIComponent(it.t)}">Request this print</a>`;
+ const cr=it.cr?`<div class="credit">Design credit: ${esc(it.cr)} (CC licence)</div>`:'';
+ if(!it.d)return `<article class="card"><div class="ph"><img loading="lazy" decoding="async" src="img/${it.id}.webp" alt="${esc(it.t)}" width="600" height="600"></div><div class="body"><div class="cat">${esc(it.c)}</div><h3 class="t">${esc(it.t)}</h3>${cr}${btn}</div></article>`;
+ return `<article class="card" data-id="${it.id}"><div class="ph wa"><img loading="lazy" decoding="async" src="img/${it.id}.webp" alt="${esc(it.t)}, on the wall" width="600" height="450"></div><div class="body"><div class="views">${VIEWS.map((v,j)=>`<button class="vw" data-v="${v[0]}" aria-pressed="${j===0}" aria-label="${v[1]}" title="${v[1]}"><img loading="lazy" decoding="async" src="img/${it.id}${v[0]}.webp" alt="" width="600" height="450"></button>`).join('')}</div><div class="vls"><span>On the wall</span><span>Backlit plate</span><span>Slim frame</span></div><div class="cat">${esc(it.c)}</div><h3 class="t">${esc(it.t)}</h3><p class="desc">${esc(it.d)}</p><ul class="opts"><li><span>Bigger backlit backing plate</span><b>Quoted on request</b></li><li><span>Slim 18 mm LED frame</span><b>€69</b></li></ul>${cr}${btn}</div></article>`}
+const lb=$('#lb');let lbId=null,lbT='';
+function lbShow(v){lb.querySelector('img').src=`img/${lbId}${v}.webp`;const lab=VIEWS.find(x=>x[0]===v)[1];lb.querySelector('img').alt=`${lbT}, ${lab.toLowerCase()}`;lb.querySelector('.lbc').textContent=`${lbT}: ${lab.toLowerCase()}`;
+ lb.querySelector('.lbt').innerHTML=VIEWS.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]===v}">${x[1]}</button>`).join('');
+ lb.querySelectorAll('.lbt button').forEach(b=>b.onclick=()=>lbShow(b.dataset.v))}
+function lbOpen(id,t,v){lbId=id;lbT=t;lbShow(v||'');lb.hidden=false;document.body.style.overflow='hidden'}
+function lbClose(){lb.hidden=true;document.body.style.overflow=''}
+lb.querySelector('.lbx').onclick=lbClose;lb.onclick=e=>{if(e.target===lb)lbClose()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)lbClose()});
+grid.addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');if(!c)return;const id=c.dataset.id,t=c.querySelector('.t').textContent;
+ const th=e.target.closest('.vw');if(th){const v=th.dataset.v;const m=c.querySelector('.ph img');m.src=`img/${id}${v}.webp`;c.querySelectorAll('.vw').forEach(x=>x.setAttribute('aria-pressed',x===th));return}
+ if(e.target.closest('.ph.wa')){const m=c.querySelector('.ph img').getAttribute('src');lbOpen(id,t,m.includes('_plate')?'_plate':m.includes('_frame')?'_frame':'')}});
 function more(){const next=list.slice(shown,shown+PAGE);grid.insertAdjacentHTML('beforeend',next.map(card).join(''));shown+=next.length}
 function apply(){const q=norm($('#q').value.trim());const terms=q.split(/\s+/).filter(Boolean);
  list=(SORT==='az'?all:byRank).filter(it=>(cat==='All'||it.c===cat)&&terms.every(w=>it._h.includes(w)));
  grid.innerHTML='';shown=0;more();$('#empty').hidden=list.length>0;$('#count').textContent=list.length.toLocaleString('en-IE')+' designs'}
-function chips(){const n={};all.forEach(i=>n[i.c]=(n[i.c]||0)+1);const cats=['All',...Object.keys(n).sort((a,b)=>n[b]-n[a])];
+function chips(){const n={};all.forEach(i=>n[i.c]=(n[i.c]||0)+1);const cats=['All',...(n['Wall Art']?['Wall Art']:[]),...Object.keys(n).filter(c=>c!=='Wall Art').sort((a,b)=>n[b]-n[a])];
  $('#chips').innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}<small>${(c==='All'?all.length:n[c]).toLocaleString('en-IE')}</small></button>`).join('');
- $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()})}
-fetch('catalogue.json').then(r=>r.json()).then(d=>{all=d.map(i=>(i._h=norm(i.t+' '+i.c+' '+(i.s||'')),i));byRank=all.slice().sort((a,b)=>(a.r??1e9)-(b.r??1e9));
- const p=new URLSearchParams(location.search);if(p.get('q'))$('#q').value=p.get('q');if(p.get('cat'))cat=p.get('cat');if(p.get('sort')==='az')SORT='az';$('#sort').value=SORT;$('#sort').onchange=e=>{SORT=e.target.value;apply()};chips();apply()});
+ $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$('#chips').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));apply();wanote()})}
+function wanote(){$('#wanote').hidden=cat!=='Wall Art'}
+fetch('catalogue.json').then(r=>r.json()).then(d=>{all=d.map(i=>(i._h=norm(i.t+' '+i.c+' '+(i.s||'')+' '+(i.d||'')),i));byRank=all.slice().sort((a,b)=>(a.r??1e9)-(b.r??1e9));
+ const p=new URLSearchParams(location.search);if(p.get('q'))$('#q').value=p.get('q');if(p.get('cat'))cat=p.get('cat');if(p.get('sort')==='az')SORT='az';$('#sort').value=SORT;$('#sort').onchange=e=>{SORT=e.target.value;apply()};chips();apply();wanote()});
 let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(apply,150)});
 new IntersectionObserver(es=>{if(es[0].isIntersecting&&shown<list.length)more()},{rootMargin:'800px'}).observe($('#more'));
 </script>
