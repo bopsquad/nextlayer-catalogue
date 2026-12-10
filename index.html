@@ -80,9 +80,9 @@ footer{border-top:1px solid var(--rule);padding:22px 0 30px;color:var(--muted);f
 <div class="chips" id="chips" role="toolbar" aria-label="Categories"></div>
 </div></div>
 <main class="wrap"><section class="wanote" id="wanote" hidden><strong>Wall Art</strong>
-<ul><li><b>Backlit backing plate:</b> the bigger plate behind the piece, with an LED glow around the edge. Quoted on request.</li>
+<ul><li><b>Slim black backing:</b> the slim black backing behind the piece follows the outline of the art and sits just inside it, so the art overhangs it a little. It does not fill a big plate behind the whole piece. It is part of the Slim 18 mm LED frame option below.</li>
 <li><b>Slim 18 mm LED frame:</b> a slim LED-lit frame with a name plate under the piece, <b>€69</b>.</li></ul>
-Tap any photo to see all three views: on the wall, with the backlit plate, and in the slim frame.</section><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing matches that yet. Try another word, or <a href="https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing" target="_top">ask us for a custom print</a>.</div><div id="more"></div></main>
+Tap any photo to see both views: on the wall, and in the slim 18 mm LED frame with its small black backing.</section><div class="grid" id="grid"></div><div class="empty" id="empty" hidden>Nothing matches that yet. Try another word, or <a href="https://nextlayer3dprinting.net/contact?service=Custom%203D%20printing" target="_top">ask us for a custom print</a>.</div><div id="more"></div></main>
 <footer><div class="wrap">Photos show the design as a finished print; your print may vary slightly. Prices are quoted on request. <a href="https://nextlayer3dprinting.net/" target="_top" style="color:inherit">nextlayer3dprinting.net</a></div></footer>
 <div id="lb" hidden role="dialog" aria-modal="true" aria-label="Wall art views"><button class="lbx" aria-label="Close">×</button><img alt=""><div class="lbt"></div><div class="lbc"></div></div>
 <script>
@@ -92,21 +92,25 @@ const PAGE=48;let all=[],list=[],shown=0,cat='All';
 const $=s=>document.querySelector(s),grid=$('#grid');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-const VIEWS=[['','On the wall'],['_plate','Backlit plate'],['_frame','Slim frame']];
+// 10 Dec 2026: the big backlit backing plate is dropped for silhouette/line-art wall art (Ray); only the two Christmas trees (4749, 4750) keep it.
+const VIEWS=[['','On the wall'],['_frame','Slim 18 mm LED frame']];
+const VIEWS_ALL=[['','On the wall'],['_plate','Backlit plate'],['_frame','Slim frame']];
+const KEEP_PLATE=[4749,4750];
+function viewsFor(id){return KEEP_PLATE.includes(Number(id))?VIEWS_ALL:VIEWS}
 function card(it){const btn=`<a class="btn" target="_top" href="${BASE+encodeURIComponent(it.t)}">Request this print</a>`;
  const cr=it.cr?`<div class="credit">Design credit: ${esc(it.cr)} (CC licence)</div>`:'';
  if(!it.d)return `<article class="card"><div class="ph"><img loading="lazy" decoding="async" src="img/${it.id}.webp" alt="${esc(it.t)}" width="600" height="600"></div><div class="body"><div class="cat">${esc(it.c)}</div><h3 class="t">${esc(it.t)}</h3>${cr}${btn}</div></article>`;
- return `<article class="card" data-id="${it.id}"><div class="ph wa"><img loading="lazy" decoding="async" src="img/${it.id}.webp" alt="${esc(it.t)}, on the wall" width="600" height="450"></div><div class="body"><div class="views">${VIEWS.map((v,j)=>`<button class="vw" data-v="${v[0]}" aria-pressed="${j===0}" aria-label="${v[1]}" title="${v[1]}"><img loading="lazy" decoding="async" src="img/${it.id}${v[0]}.webp" alt="" width="600" height="450"></button>`).join('')}</div><div class="vls"><span>On the wall</span><span>Backlit plate</span><span>Slim frame</span></div><div class="cat">${esc(it.c)}</div><h3 class="t">${esc(it.t)}</h3><p class="desc">${esc(it.d)}</p><ul class="opts"><li><span>Bigger backlit backing plate</span><b>Quoted on request</b></li><li><span>Slim 18 mm LED frame</span><b>€69</b></li></ul>${cr}${btn}</div></article>`}
+ return `<article class="card" data-id="${it.id}"><div class="ph wa"><img loading="lazy" decoding="async" src="img/${it.id}.webp" alt="${esc(it.t)}, on the wall" width="600" height="450"></div><div class="body"><div class="views">${viewsFor(it.id).map((v,j)=>`<button class="vw" data-v="${v[0]}" aria-pressed="${j===0}" aria-label="${v[1]}" title="${v[1]}"><img loading="lazy" decoding="async" src="img/${it.id}${v[0]}.webp" alt="" width="600" height="450"></button>`).join('')}</div><div class="vls">${viewsFor(it.id).map(v=>`<span>${v[1]}</span>`).join('')}</div><div class="cat">${esc(it.c)}</div><h3 class="t">${esc(it.t)}</h3><p class="desc">${esc(it.d)}</p><ul class="opts">${KEEP_PLATE.includes(Number(it.id))?'<li><span>Bigger backlit backing plate</span><b>Quoted on request</b></li>':''}<li><span>Slim 18 mm LED frame</span><b>€69</b></li></ul>${cr}${btn}</div></article>`}
 const lb=$('#lb');let lbId=null,lbT='';
-function lbShow(v){lb.querySelector('img').src=`img/${lbId}${v}.webp`;const lab=VIEWS.find(x=>x[0]===v)[1];lb.querySelector('img').alt=`${lbT}, ${lab.toLowerCase()}`;lb.querySelector('.lbc').textContent=`${lbT}: ${lab.toLowerCase()}`;
- lb.querySelector('.lbt').innerHTML=VIEWS.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]===v}">${x[1]}</button>`).join('');
+function lbShow(v){lb.querySelector('img').src=`img/${lbId}${v}.webp`;const VS=viewsFor(lbId);const lab=(VS.find(x=>x[0]===v)||VS[0])[1];lb.querySelector('img').alt=`${lbT}, ${lab.toLowerCase()}`;lb.querySelector('.lbc').textContent=`${lbT}: ${lab.toLowerCase()}`;
+ lb.querySelector('.lbt').innerHTML=VS.map(x=>`<button data-v="${x[0]}" aria-pressed="${x[0]===v}">${x[1]}</button>`).join('');
  lb.querySelectorAll('.lbt button').forEach(b=>b.onclick=()=>lbShow(b.dataset.v))}
 function lbOpen(id,t,v){lbId=id;lbT=t;lbShow(v||'');lb.hidden=false;document.body.style.overflow='hidden'}
 function lbClose(){lb.hidden=true;document.body.style.overflow=''}
 lb.querySelector('.lbx').onclick=lbClose;lb.onclick=e=>{if(e.target===lb)lbClose()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)lbClose()});
 grid.addEventListener('click',e=>{const c=e.target.closest('.card[data-id]');if(!c)return;const id=c.dataset.id,t=c.querySelector('.t').textContent;
  const th=e.target.closest('.vw');if(th){const v=th.dataset.v;const m=c.querySelector('.ph img');m.src=`img/${id}${v}.webp`;c.querySelectorAll('.vw').forEach(x=>x.setAttribute('aria-pressed',x===th));return}
- if(e.target.closest('.ph.wa')){const m=c.querySelector('.ph img').getAttribute('src');lbOpen(id,t,m.includes('_plate')?'_plate':m.includes('_frame')?'_frame':'')}});
+ if(e.target.closest('.ph.wa')){const m=c.querySelector('.ph img').getAttribute('src');lbOpen(id,t,m.includes('_plate')&&KEEP_PLATE.includes(Number(id))?'_plate':m.includes('_frame')?'_frame':'')}});
 function more(){const next=list.slice(shown,shown+PAGE);grid.insertAdjacentHTML('beforeend',next.map(card).join(''));shown+=next.length}
 function apply(){const q=norm($('#q').value.trim());const terms=q.split(/\s+/).filter(Boolean);
  list=(SORT==='az'?all:byRank).filter(it=>(cat==='All'||it.c===cat)&&terms.every(w=>it._h.includes(w)));
